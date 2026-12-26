@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I 2 Wedding — Undangan Pernikahan</title>
+<style>
+:root{--bg:#022c22;--card:#064e3b;--a:#d4af37;--t:#faf7ef}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font-family:Georgia,serif;text-align:center;line-height:1.7}
+section{max-width:480px;margin:auto;padding:48px 24px}
+.cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px}
+h1{font-size:2.8rem;color:var(--a);line-height:1.2}
+h2{color:var(--a);margin-bottom:12px}
+.box{background:var(--card);border:1px solid var(--a);border-radius:12px;padding:20px;margin:12px 0}
+button,.btn,input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:8px;border:1px solid var(--a);margin-top:10px}
+button,.btn{display:block;background:var(--a);color:var(--bg);font-weight:bold;text-decoration:none;cursor:pointer}
+input,select,textarea{background:#fff;color:#222}
+#count{display:flex;justify-content:center;gap:16px}
+#count b{display:block;font-size:1.8rem;color:var(--a)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section class="cover" id="cover">
+  <p>UNDANGAN PERNIKAHAN</p>
+  <h1 class="pasangan"></h1>
+  <p class="tanggal"></p>
+  <p>Kepada Yth.<br><strong id="tamu"></strong></p>
+  <button id="buka">Buka Undangan</button>
+</section>
+
+<main id="isi" hidden>
+<section>
+  <p>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+  <p>Assalamu’alaikum Warahmatullahi Wabarakatuh.<br>Dengan memohon rahmat Allah SWT, kami mengundang Anda ke pernikahan kami:</p>
+  <div class="box"><h2 id="pria"></h2><p id="ortuPria"></p></div>
+  <div class="box"><h2 id="wanita"></h2><p id="ortuWanita"></p></div>
+</section>
+<section>
+  <h2>Waktu & Tempat</h2>
+  <div id="count"></div>
+  <div class="box"><p class="tanggal"></p><p id="jam"></p><p id="tempat"></p>
+    <a class="btn" id="peta" target="_blank">Buka Google Maps</a></div>
+</section>
+<section>
+  <h2>Konfirmasi & Ucapan</h2>
+  <input id="nama" placeholder="Nama Anda">
+  <select id="hadir"><option>Hadir</option><option>Tidak Hadir</option><option>Masih Ragu</option></select>
+  <textarea id="ucapan" rows="3" placeholder="Ucapan dan doa"></textarea>
+  <button id="kirim">Kirim lewat WhatsApp</button>
+</section>
+<section>
+  <h2>Hadiah Pernikahan</h2>
+  <div class="box"><p id="rek"></p><button id="salin">Salin Nomor Rekening</button></div>
+  <p>Wassalamu’alaikum Warahmatullahi Wabarakatuh.</p>
+</section>
+</main>
+
+<script>
+// ===== GANTI DATA DI SINI =====
+const DATA = {
+  pria: "Ahmad", ortuPria: "Putra Bapak ... dan Ibu ...",
+  wanita: "Aisyah", ortuWanita: "Putri Bapak ... dan Ibu ...",
+  waktu: "2027-03-14T09:00:00+07:00",
+  jam: "Akad 09.00 WIB · Resepsi 11.00 WIB",
+  tempat: "Nama gedung dan alamat lengkap",
+  maps: "https://maps.google.com",
+  whatsapp: "6280000000000",
+  bank: "BANK", rekening: "0000000000", atasNama: "Nama Pemilik",
+  tema: "zamrud"   // zamrud, ivory, sage, arab, klasik
+};
+// ===============================
+const TEMA = { // latar, kartu, aksen, teks
+  zamrud:["#022c22","#064e3b","#d4af37","#faf7ef"],
+  ivory:["#faf7ef","#fff","#8a6a2a","#3b2f1a"],
+  sage:["#dbe5d5","#f4f8f1","#455b48","#243026"],
+  arab:["#0b2b31","#123e46","#e0bd55","#f5f1e6"],
+  klasik:["#dfd1b5","#f1e8d6","#315541","#2b2a22"]
+};
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+(TEMA[q.get("tema")] || TEMA[DATA.tema] || TEMA.zamrud)
+  .forEach((w,i) => document.documentElement.style.setProperty(["--bg","--card","--a","--t"][i], w));
+$("tamu").textContent = q.get("to") || "Tamu Undangan";
+if (q.get("to")) $("nama").value = q.get("to");
+for (const k of ["pria","wanita","ortuPria","ortuWanita","jam","tempat"]) $(k).textContent = DATA[k];
+document.querySelectorAll(".pasangan").forEach(e => e.textContent = DATA.pria + " & " + DATA.wanita);
+const tgl = new Date(DATA.waktu).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"});
+document.querySelectorAll(".tanggal").forEach(e => e.textContent = tgl);
+$("peta").href = DATA.maps;
+$("rek").textContent = `${DATA.bank} ${DATA.rekening} a.n. ${DATA.atasNama}`;
+function hitung(){
+  const s = Math.max(0, Math.floor((new Date(DATA.waktu) - Date.now())/1000));
+  $("count").innerHTML = [[s/86400,"Hari"],[s/3600%24,"Jam"],[s/60%60,"Menit"],[s%60,"Detik"]]
+    .map(([n,l]) => `<div><b>${Math.floor(n)}</b>${l}</div>`).join("");
+}
+hitung(); setInterval(hitung, 1000);
+$("buka").onclick = () => { $("isi").hidden = false; $("isi").scrollIntoView({behavior:"smooth"}); };
+$("kirim").onclick = () => {
+  const nama = $("nama").value.trim();
+  if (!nama) { $("nama").focus(); return; }
+  const pesan = `Nama: ${nama}\nKehadiran: ${$("hadir").value}\nUcapan: ${$("ucapan").value}`;
+  location.href = `https://wa.me/${DATA.whatsapp}?text=${encodeURIComponent(pesan)}`;
+};
+$("salin").onclick = async () => {
+  try { await navigator.clipboard.writeText(DATA.rekening); $("salin").textContent = "Tersalin ✓"; }
+  catch { $("salin").textContent = "Salin manual: " + DATA.rekening; }
+};
+</script>
+</body>
+</html>
