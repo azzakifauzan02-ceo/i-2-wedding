@@ -57,6 +57,9 @@ input,select,textarea{background:#fff;color:#222}
 </section>
 </main>
 
+<audio id="audio" loop preload="none"></audio>
+<button id="musik" hidden style="position:fixed;right:16px;bottom:16px;width:auto">▶ Nasheed</button>
+
 <script>
 // ===== GANTI DATA DI SINI =====
 const DATA = {
@@ -66,8 +69,9 @@ const DATA = {
   jam: "Akad 09.00 WIB · Resepsi 11.00 WIB",
   tempat: "gang damai rumah afaf",
   maps: "https://maps.app.goo.gl/g33SpqdRCfCRWpMA6",
-  whatsapp: "628697155802",
+  whatsapp: "6285697155802",
   bank: "BANK", rekening: "0000000000", atasNama: "afaf",
+  lagu: "nasheed.mp3",
   tema: "zamrud"   // zamrud, ivory, sage, arab, klasik
 };
 // ===============================
@@ -96,7 +100,12 @@ function hitung(){
     .map(([n,l]) => `<div><b>${Math.floor(n)}</b>${l}</div>`).join("");
 }
 hitung(); setInterval(hitung, 1000);
-$("buka").onclick = () => { $("isi").hidden = false; $("isi").scrollIntoView({behavior:"smooth"}); };
+const audio = $("audio");
+audio.src = DATA.lagu;
+audio.onplay = () => $("musik").textContent = "❚❚ Jeda";
+audio.onpause = () => $("musik").textContent = "▶ Nasheed";
+$("musik").onclick = () => audio.paused ? audio.play().catch(() => {}) : audio.pause();
+$("buka").onclick = () => { $("musik").hidden = false; audio.play().catch(() => {}); $("isi").hidden = false; $("isi").scrollIntoView({behavior:"smooth"}); };
 $("kirim").onclick = () => {
   const nama = $("nama").value.trim();
   if (!nama) { $("nama").focus(); return; }
